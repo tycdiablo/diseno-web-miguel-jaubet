@@ -4,14 +4,20 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Miguel Jaubet | Representante Comercial',
-  description: 'Más de 40 años conectando marcas gastronómicas líderes con comercios de Mar del Plata y la Costa Atlántica. Mutti, Pasta Garofalo y Famiglia Gullo.',
+  description: 'Representación comercial de Mutti, Pasta Garofalo y Famiglia Gullo en Mar del Plata y zona. Catálogo, precios y contacto directo con Miguel Jaubet.',
   applicationName: 'Miguel Jaubet',
   icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
+  openGraph: {
+    title: 'Miguel Jaubet | Representante Comercial',
+    description: 'Catálogo y ofertas de Mutti, Pasta Garofalo y Famiglia Gullo en Mar del Plata y zona.',
+    locale: 'es_AR',
+    type: 'website',
+  },
 }
 
 export const viewport: Viewport = {
   colorScheme: 'light',
-  themeColor: '#fbf9f4',
+  themeColor: '#bd202b',
   width: 'device-width',
   initialScale: 1,
 }
