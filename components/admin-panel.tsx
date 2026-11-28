@@ -67,25 +67,38 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
   async function bootstrap(formData: FormData) {
     setBusy(true)
     setError("")
-    const response = await fetch("/api/auth/sign-up/email", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-admin-bootstrap-token": String(formData.get("bootstrapToken") ?? ""),
-      },
-      body: JSON.stringify({
-        name: String(formData.get("name") ?? "").trim(),
-        email: String(formData.get("email") ?? "").trim(),
-        password: String(formData.get("password") ?? ""),
-      }),
-    })
-    setBusy(false)
-    if (!response.ok) {
-      setError("No se pudo completar la configuración inicial. Verificá el correo, la clave y el token de configuración.")
-      return
+    try {
+      const response = await fetch("/api/auth/sign-up/email", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-admin-bootstrap-token": String(formData.get("bootstrapToken") ?? ""),
+        },
+        body: JSON.stringify({
+          name: String(formData.get("name") ?? "").trim(),
+          email: String(formData.get("email") ?? "").trim(),
+          password: String(formData.get("password") ?? ""),
+        }),
+      })
+      if (!response.ok) {
+        if (response.status === 403) {
+          setError("El correo o el token de configuración no coincide con este entorno.")
+        } else if (response.status === 409) {
+          setError("El alta inicial ya se completó. Actualizá la página e iniciá sesión.")
+        } else if (response.status === 400 || response.status === 422) {
+          setError("El servidor rechazó el alta. Verificá el correo y que la contraseña tenga al menos 12 caracteres.")
+        } else {
+          setError("El servidor no pudo completar el alta. Reintentá en unos minutos; si persiste, requiere revisión.")
+        }
+        return
+      }
+      router.replace("/admin")
+      router.refresh()
+    } catch {
+      setError("No se pudo conectar con el servidor. Revisá la conexión e intentá otra vez.")
+    } finally {
+      setBusy(false)
     }
-    router.replace("/admin")
-    router.refresh()
   }
 
   function updateProduct(key: string, patch: Partial<EditableProduct>) {
