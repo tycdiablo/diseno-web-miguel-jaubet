@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3, Instagram, List, LockKeyhole, Mail, MapPin, Menu, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, Sparkles, X } from "lucide-react"
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3, List, LockKeyhole, Mail, MapPin, Menu, Minus, Plus, Search, ShoppingBag, SlidersHorizontal, Sparkles, X } from "lucide-react"
 
 type Product = { id: number; name: string; brand: string; category: string; size: string; price: number; color: string; tag?: string }
 const initialProducts: Product[] = [
