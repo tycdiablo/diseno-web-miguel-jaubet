@@ -4,6 +4,8 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, Building2, Check, CreditCard, LockKeyhole, Package, Plus, Save, Tag, Trash2 } from "lucide-react"
+import { AdminAssistant } from "@/components/admin/assistant"
+import { PdfPriceImporter } from "@/components/admin/pdf-price-importer"
 import { authClient } from "@/lib/auth-client"
 import type { StoreProduct, TransferDetails } from "@/lib/store-types"
 
@@ -155,6 +157,20 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
     }
   }
 
+  async function reloadAfterImport(result: { created: number; updated: number; skipped: number }) {
+    try {
+      const response = await fetch("/api/admin", { cache: "no-store" })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error ?? "No se pudo actualizar el catálogo.")
+      setProducts(data.products)
+      setTransfer(data.transfer)
+      setNotice(`Listo: ${result.created} productos nuevos y ${result.updated} precios actualizados${result.skipped ? ` · ${result.skipped} sin cambios` : ""}.`)
+      setError("")
+    } catch {
+      setError("Los cambios se guardaron, pero no pudimos actualizar la vista. Recargá el panel.")
+    }
+  }
+
   async function signOut() {
     await authClient.signOut()
     router.replace("/admin")
@@ -170,8 +186,8 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
           <span><LockKeyhole size={14} /> Acceso comercial</span>
         </header>
         <div className="admin-auth-layout">
-          <aside className="admin-auth-story" aria-label="Miguel Jaubet, representante comercial">
-            <div className="admin-auth-brand"><span className="wordmark-emblem">MJ</span><span>MIGUEL JAUBET<small>REPRESENTACIÓN COMERCIAL</small></span></div>
+          <aside className="admin-auth-story" aria-label="Miguel Ángel Jaubet, representante comercial">
+            <div className="admin-auth-brand"><span className="wordmark-emblem">MJ</span><span>MIGUEL ÁNGEL JAUBET<small>REPRESENTACIÓN COMERCIAL</small></span></div>
             <div className="admin-auth-copy">
               <span className="eyebrow">MAR DEL PLATA · DESDE 1984</span>
               <h2>Una buena mesa empieza con <em>grandes productos.</em></h2>
@@ -190,9 +206,9 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
         >
           <span className="login-lock"><LockKeyhole size={19} /></span>
           <span className="eyebrow">ÁREA PRIVADA</span>
-          <h1>{mode === "denied" ? "Acceso restringido." : isBootstrap ? "Hola, Miguel." : "Bienvenido."}</h1>
+          <h1>{mode === "denied" ? "Acceso restringido." : isBootstrap ? "Hola, Miguel Ángel." : "Bienvenido."}</h1>
           <p>{mode === "denied" ? "Esta cuenta no tiene permisos de administración." : isBootstrap ? "Creá la cuenta protegida para administrar el catálogo." : "Ingresá para administrar precios, imágenes y ofertas."}</p>
-          {isBootstrap && <label>Nombre<input name="name" autoComplete="name" defaultValue="Miguel Jaubet" required /></label>}
+          {isBootstrap && <label>Nombre<input name="name" autoComplete="name" defaultValue="Miguel Ángel Jaubet" required /></label>}
           {mode !== "denied" && <>
             <label>Correo electrónico<input name="email" type="email" autoComplete="username" defaultValue={adminEmail} required /></label>
             <label>Contraseña<input name="password" type="password" autoComplete={isBootstrap ? "new-password" : "current-password"} minLength={12} required /></label>
@@ -215,9 +231,10 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
   }
 
   return (
+    <>
     <main className="admin-page">
       <header className="admin-header">
-        <Link className="wordmark" href="/"><span className="wordmark-emblem">MJ</span><span><strong>Miguel Jaubet</strong><small>REPRESENTANTE COMERCIAL</small></span></Link>
+        <Link className="wordmark" href="/"><span className="wordmark-emblem">MJ</span><span><strong>Miguel Ángel Jaubet</strong><small>REPRESENTANTE COMERCIAL</small></span></Link>
         <div className="admin-session"><span><LockKeyhole size={14} /> {adminEmail}</span><button type="button" onClick={() => void signOut()}>Cerrar sesión</button></div>
       </header>
       <div className="admin-wrap">
@@ -232,7 +249,7 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
         </div>
         <section className="admin-panel">
           {activeTab === "productos" && <>
-            <div className="admin-panel-head"><div><h2>Catálogo y precios</h2><p>Editá el contenido público del catálogo.</p></div><button className="admin-add" type="button" onClick={() => setProducts((current) => [...current, { id: null, tempId: crypto.randomUUID(), name: "", brand: "Mutti", category: "Tomates y salsas", size: "", price: 0, color: "tomato", tag: null, image: null, offerEnabled: false, promoPrice: null }])}><Plus size={15} /> Agregar producto</button></div>
+            <div className="admin-panel-head"><div><h2>Catálogo y precios</h2><p>Editá el contenido público del catálogo.</p></div><div className="admin-product-head-actions"><PdfPriceImporter onImported={reloadAfterImport} /><button className="admin-add" type="button" onClick={() => setProducts((current) => [...current, { id: null, tempId: crypto.randomUUID(), name: "", brand: "Mutti", category: "Tomates y salsas", size: "", price: 0, color: "tomato", tag: null, image: null, offerEnabled: false, promoPrice: null }])}><Plus size={15} /> Agregar producto</button></div></div>
             <div className="admin-products">
               {products.map((product) => {
                 const key = productKey(product)
@@ -294,5 +311,7 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
         <Link className="admin-back" href="/"><ArrowLeft size={14} /> Volver al sitio público</Link>
       </div>
     </main>
+    <AdminAssistant />
+    </>
   )
 }
