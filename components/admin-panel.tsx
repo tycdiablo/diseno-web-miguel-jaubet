@@ -47,6 +47,8 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
+  const activeOfferCount = products.filter((product) => product.offerEnabled && product.promoPrice !== null).length
+  const representedBrandCount = new Set(products.map((product) => product.brand)).size
 
   async function signIn(formData: FormData) {
     setBusy(true)
@@ -167,7 +169,18 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
           <Link className="admin-back" href="/"><ArrowLeft size={15} /> Volver al sitio</Link>
           <span><LockKeyhole size={14} /> Acceso comercial</span>
         </header>
-        <form
+        <div className="admin-auth-layout">
+          <aside className="admin-auth-story" aria-label="Miguel Jaubet, representante comercial">
+            <div className="admin-auth-brand"><span className="wordmark-emblem">MJ</span><span>MIGUEL JAUBET<small>REPRESENTACIÓN COMERCIAL</small></span></div>
+            <div className="admin-auth-copy">
+              <span className="eyebrow">MAR DEL PLATA · DESDE 1984</span>
+              <h2>Una buena mesa empieza con <em>grandes productos.</em></h2>
+              <p>Un espacio de trabajo para cuidar el catálogo, las marcas y cada detalle de la atención a comercios.</p>
+              <div className="admin-auth-proof"><strong>+40</strong><span>AÑOS DE EXPERIENCIA<br />AL LADO DE LOS COMERCIOS</span></div>
+            </div>
+            <span className="admin-auth-caption">MUTTI · GAROFALO · FAMIGLIA GULLO</span>
+          </aside>
+          <form
           className="login-card"
           onSubmit={(event) => {
             event.preventDefault()
@@ -195,7 +208,8 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
             </button>
           )}
           {isBootstrap && <small>El alta se cierra automáticamente después de crear esta cuenta.</small>}
-        </form>
+          </form>
+        </div>
       </main>
     )
   }
@@ -208,6 +222,11 @@ export default function AdminPanel({ mode, products: initialProducts = [], trans
       </header>
       <div className="admin-wrap">
         <div className="admin-title"><div><span className="eyebrow">GESTIÓN COMERCIAL</span><h1>Tu espacio de trabajo</h1><p>Los cambios se guardan en la base de datos del sitio.</p></div><span className="admin-date">Mar del Plata · Administración</span></div>
+        <section className="admin-overview" aria-label="Resumen del catálogo">
+          <article><span>Productos publicados</span><strong>{products.length.toString().padStart(2, "0")}</strong><small>En el catálogo comercial</small></article>
+          <article><span>Ofertas activas</span><strong>{activeOfferCount.toString().padStart(2, "0")}</strong><small>Promociones vigentes</small></article>
+          <article><span>Marcas representadas</span><strong>{representedBrandCount.toString().padStart(2, "0")}</strong><small>En tu selección comercial</small></article>
+        </section>
         <div className="admin-tabs" role="tablist" aria-label="Secciones de administración">
           {tabs.map((tab) => <button key={tab.id} role="tab" aria-selected={activeTab === tab.id} className={`admin-tab ${activeTab === tab.id ? "active" : ""}`} onClick={() => setActiveTab(tab.id)}><tab.icon /><span>{tab.label}<small>{tab.hint}</small></span></button>)}
         </div>
