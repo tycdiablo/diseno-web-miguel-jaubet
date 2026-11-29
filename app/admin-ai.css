@@ -88,3 +88,38 @@
   .admin-pdf-price { grid-column: 2; grid-template-columns: 1fr minmax(100px,140px); align-items: center; }
   .admin-pdf-price input { min-height: 35px; }
 }
+
+/* Larger text and touch targets make admin tools easier to use. */
+.admin-ai-launcher { min-height:52px; font-size:15px; }
+.admin-ai-panel { width:min(440px,calc(100vw - 28px)); height:min(650px,calc(100dvh - 90px)); }
+.admin-ai-header strong { font-size:17px; }
+.admin-ai-header small { font-size:14px; }
+.admin-ai-message p { font-size:16px; line-height:1.7; }
+.admin-ai-thinking { font-size:15px; }
+.admin-ai-suggestions button { min-height:48px; padding:12px; font-size:15px; line-height:1.45; }
+.admin-ai-composer textarea { min-height:52px; font-size:16px; line-height:1.5; }
+.admin-ai-composer>button { width:48px; height:48px; flex:none; }
+.admin-import-button { min-height:48px; font-size:15px; }
+.admin-pdf-kicker { font-size:13px; letter-spacing:.8px; }
+.admin-pdf-header h2 { font-size:24px; }
+.admin-pdf-intro { color:#4f554d; font-size:16px; line-height:1.7; }
+.admin-pdf-field { font-size:15px; }
+.admin-pdf-field select { min-height:52px; font-size:16px; }
+.admin-pdf-field small { font-size:14px; }
+.admin-pdf-file { min-height:64px; font-size:16px; }
+.admin-pdf-error { font-size:15px; line-height:1.6; }
+.admin-pdf-primary,.admin-pdf-secondary { min-height:50px; font-size:15px; }
+.admin-pdf-review-toolbar { font-size:14px; }
+.admin-pdf-review-toolbar button { min-height:44px; padding:9px 12px; font-size:14px; }
+.admin-pdf-row { grid-template-columns:26px minmax(0,1fr) minmax(150px,190px); }
+.admin-pdf-row>input { width:22px; height:22px; }
+.admin-pdf-product strong { font-size:16px; line-height:1.4; }
+.admin-pdf-product span,.admin-pdf-product small { color:#555b52; font-size:14px; line-height:1.5; }
+.admin-pdf-price { color:#53584e; font-size:14px; }
+.admin-pdf-price input { min-height:48px; font-size:16px; }
+@media (max-width:760px) {
+  .admin-ai-panel { height:min(82dvh,700px); }
+  .admin-pdf-header h2 { font-size:21px; }
+  .admin-pdf-row { grid-template-columns:24px minmax(0,1fr); }
+  .admin-pdf-price { grid-template-columns:1fr minmax(115px,150px); }
+}
