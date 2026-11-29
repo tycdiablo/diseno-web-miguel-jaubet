@@ -1,6 +1,7 @@
 import { generateText } from "ai"
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { aiGatewayErrorMessage } from "@/lib/ai-gateway-error"
 import { isSameOriginAdministrator } from "@/lib/admin-request"
 
 export const dynamic = "force-dynamic"
@@ -47,7 +48,8 @@ export async function POST(request: Request) {
     })
     if (!result.text.trim()) throw new Error("Empty assistant response")
     return NextResponse.json({ reply: result.text.trim() })
-  } catch {
-    return NextResponse.json({ error: "El asistente no pudo responder ahora. Probá de nuevo en un momento." }, { status: 502 })
+  } catch (error) {
+    console.error("[admin-assistant] Response generation failed.", error)
+    return NextResponse.json({ error: aiGatewayErrorMessage(error, "El asistente no pudo responder ahora. Probá de nuevo en un momento.") }, { status: 502 })
   }
 }
