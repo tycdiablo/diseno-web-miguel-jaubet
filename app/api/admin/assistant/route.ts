@@ -1,6 +1,8 @@
+import { google } from "@ai-sdk/google"
 import { generateText } from "ai"
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { aiProviderErrorMessage } from "@/lib/ai-provider-error"
 import { isSameOriginAdministrator } from "@/lib/admin-request"
 
 export const dynamic = "force-dynamic"
@@ -40,14 +42,15 @@ export async function POST(request: Request) {
 
   try {
     const result = await generateText({
-      model: "anthropic/claude-sonnet-5.5",
+      model: google("gemini-3.5-flash-lite"),
       system: systemPrompt,
       messages,
       maxOutputTokens: 700,
     })
     if (!result.text.trim()) throw new Error("Empty assistant response")
     return NextResponse.json({ reply: result.text.trim() })
-  } catch {
-    return NextResponse.json({ error: "El asistente no pudo responder ahora. Probá de nuevo en un momento." }, { status: 502 })
+  } catch (error) {
+    console.error("[admin-assistant] Response generation failed.", error)
+    return NextResponse.json({ error: aiProviderErrorMessage(error, "El asistente no pudo responder ahora. Probá de nuevo en un momento.") }, { status: 502 })
   }
 }
