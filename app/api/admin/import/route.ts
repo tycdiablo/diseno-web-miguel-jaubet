@@ -1,3 +1,4 @@
+import { google } from "@ai-sdk/google"
 import { generateText } from "ai"
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs"
 import { eq } from "drizzle-orm"
@@ -5,7 +6,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { db } from "@/lib/db"
 import { products } from "@/lib/db/schema"
-import { aiGatewayErrorMessage } from "@/lib/ai-gateway-error"
+import { aiProviderErrorMessage } from "@/lib/ai-provider-error"
 import { isSameOriginAdministrator } from "@/lib/admin-request"
 
 export const dynamic = "force-dynamic"
@@ -122,7 +123,7 @@ Reglas importantes: el PDF puede tener columnas pegadas o encabezados en líneas
     }
 
     const result = await generateText({
-      model: "anthropic/claude-sonnet-5.5",
+      model: google("gemini-3.5-flash-lite"),
       messages: [{
         role: "user",
         content: extractedText
@@ -171,6 +172,6 @@ Reglas importantes: el PDF puede tener columnas pegadas o encabezados en líneas
     return NextResponse.json({ brand: brand.data, rows })
   } catch (error) {
     console.error("[admin-import] Price-list analysis failed.", error)
-    return NextResponse.json({ error: aiGatewayErrorMessage(error, "No se pudo analizar la lista. Si es un PDF escaneado, probá con una versión que permita seleccionar el texto; si no, reintentá en unos minutos.") }, { status: 502 })
+    return NextResponse.json({ error: aiProviderErrorMessage(error, "No se pudo analizar la lista. Si es un PDF escaneado, probá con una versión que permita seleccionar el texto; si no, reintentá en unos minutos.") }, { status: 502 })
   }
 }
